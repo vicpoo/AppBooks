@@ -1,6 +1,8 @@
 //profile_page.dart
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../app.dart';
+import '../../books/presentation/providers/book_provider.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -13,29 +15,13 @@ class ProfilePage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
-      appBar: AppBar(
-        backgroundColor: colorScheme.surface,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: Icon(
-              isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-              color: colorScheme.onSurface,
-            ),
-            onPressed: () => MyApp.of(context)?.toggleTheme(),
-          ),
-          IconButton(
-            icon: Icon(Icons.settings_rounded, color: colorScheme.onSurface),
-            onPressed: () {},
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            const SizedBox(height: 20),
+
             // Avatar
             Container(
               width: 96,
@@ -61,9 +47,9 @@ class ProfilePage extends StatelessWidget {
 
             const SizedBox(height: 14),
 
-            // Nombre
+            // Nombre - Aquí se cargará desde el auth provider
             Text(
-              'Victor Alejandro Hernandez Perez',
+              'Cargando...', // TODO: Mostrar nombre del usuario
               textAlign: TextAlign.center,
               style: textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -82,7 +68,7 @@ class ProfilePage extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      'Gamer y gym rat todo en uno',
+                      'Lector apasionado',
                       textAlign: TextAlign.center,
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
@@ -101,10 +87,10 @@ class ProfilePage extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.location_on_rounded, size: 14, color: colorScheme.onSurfaceVariant),
+                Icon(Icons.email_rounded, size: 14, color: colorScheme.onSurfaceVariant),
                 const SizedBox(width: 2),
                 Text(
-                  'TuxtlaYork',
+                  'Cargando...', // TODO: Mostrar email
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -114,7 +100,7 @@ class ProfilePage extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            // Estadísticas
+            // Estadísticas de libros
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
@@ -122,30 +108,34 @@ class ProfilePage extends StatelessWidget {
                 color: colorScheme.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _StatItem(
-                    value: '150',
-                    label: 'Peso muerto',
-                    colorScheme: colorScheme,
-                    textTheme: textTheme,
-                  ),
-                  _VerticalDivider(color: colorScheme.outlineVariant),
-                  _StatItem(
-                    value: '85',
-                    label: 'Press banca',
-                    colorScheme: colorScheme,
-                    textTheme: textTheme,
-                  ),
-                  _VerticalDivider(color: colorScheme.outlineVariant),
-                  _StatItem(
-                    value: 'Halo 4',
-                    label: 'El mejor',
-                    colorScheme: colorScheme,
-                    textTheme: textTheme,
-                  ),
-                ],
+              child: Consumer<BookProvider>(
+                builder: (context, bookProvider, child) {
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _StatItem(
+                        value: bookProvider.myBooks.length.toString(),
+                        label: 'Mis libros',
+                        colorScheme: colorScheme,
+                        textTheme: textTheme,
+                      ),
+                      _VerticalDivider(color: colorScheme.outlineVariant),
+                      _StatItem(
+                        value: '0',
+                        label: 'Leídos',
+                        colorScheme: colorScheme,
+                        textTheme: textTheme,
+                      ),
+                      _VerticalDivider(color: colorScheme.outlineVariant),
+                      _StatItem(
+                        value: '0',
+                        label: 'Favoritos',
+                        colorScheme: colorScheme,
+                        textTheme: textTheme,
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
 
@@ -247,7 +237,7 @@ class _FeaturedCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
-                  Icons.sports_esports_rounded,
+                  Icons.menu_book_rounded,
                   color: Colors.white,
                   size: 30,
                 ),
@@ -258,7 +248,7 @@ class _FeaturedCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Programador Y VibeCoder',
+                      'Comparte tu pasión',
                       style: textTheme.titleMedium?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
@@ -267,7 +257,7 @@ class _FeaturedCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      't amo halo',
+                      'Sube tus libros favoritos',
                       style: textTheme.bodyMedium?.copyWith(
                         color: Colors.white70,
                         fontWeight: FontWeight.w400,
@@ -280,7 +270,7 @@ class _FeaturedCard extends StatelessWidget {
           ),
         ),
 
-        // Badge DESTACADO
+        // Badge
         Positioned(
           top: -10,
           right: 16,
@@ -298,7 +288,7 @@ class _FeaturedCard extends StatelessWidget {
               ],
             ),
             child: Text(
-              'DESTACADO',
+              'ACTIVO',
               style: textTheme.labelSmall?.copyWith(
                 color: colorScheme.onError,
                 fontWeight: FontWeight.w700,

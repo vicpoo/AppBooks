@@ -1,10 +1,12 @@
 //app.dart
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'shared/theme/util.dart';
 import 'shared/theme/theme.dart';
-import 'package:device_preview/device_preview.dart';
-import 'features/profile/presentation/profile_page.dart';
+import 'core/providers/app_providers.dart';
+import 'features/auth/presentation/screens/login_screen.dart';
+import 'features/auth/presentation/screens/register_screen.dart';
+import 'features/books/presentation/screens/home_screen.dart';
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -21,8 +23,7 @@ class _MyAppState extends State<MyApp> {
 
   void toggleTheme() {
     setState(() {
-      _themeMode =
-      _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+      _themeMode = _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
     });
   }
 
@@ -33,19 +34,21 @@ class _MyAppState extends State<MyApp> {
     final textTheme = createTextTheme(context, 'Inter', 'Poppins');
     final materialTheme = MaterialTheme(textTheme);
 
-    return MaterialApp(
-      title: 'Comics App',
-      debugShowCheckedModeBanner: false,
-
-      useInheritedMediaQuery: true,
-      locale: DevicePreview.locale(context),
-      builder: DevicePreview.appBuilder,
-
-      themeMode: _themeMode,
-      theme: materialTheme.light(),
-      darkTheme: materialTheme.dark(),
-
-      home: const ProfilePage(),
+    return MultiProvider(
+      providers: AppProviders.providers,
+      child: MaterialApp(
+        title: 'Comics App',
+        debugShowCheckedModeBanner: false,
+        themeMode: _themeMode,
+        theme: materialTheme.light(),
+        darkTheme: materialTheme.dark(),
+        initialRoute: '/login',
+        routes: {
+          '/login': (_) => const LoginScreen(),
+          '/register': (_) => const RegisterScreen(),
+          '/home': (_) => const HomeScreen(),
+        },
+      ),
     );
   }
 }
