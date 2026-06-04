@@ -1,11 +1,14 @@
 //book_card.dart
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/entities/book.dart';
 
 class BookCard extends StatelessWidget {
   final Book book;
   final VoidCallback? onTap;
   final VoidCallback? onDelete;
+  final VoidCallback? onEdit;
   final bool showDelete;
 
   const BookCard({
@@ -13,6 +16,7 @@ class BookCard extends StatelessWidget {
     required this.book,
     this.onTap,
     this.onDelete,
+    this.onEdit,
     this.showDelete = false,
   });
 
@@ -20,6 +24,8 @@ class BookCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final authProvider = Provider.of<AuthProvider>(context);
+    final isOwner = authProvider.currentUser?.id == book.userId;
 
     return GestureDetector(
       onTap: onTap,
@@ -38,9 +44,9 @@ class BookCard extends StatelessWidget {
                 width: 100,
                 height: 120,
                 color: colorScheme.primaryContainer,
-                child: book.imageUrl.isNotEmpty
+                child: book.fullImageUrl.isNotEmpty
                     ? Image.network(
-                  'http://100.48.236.59:8000${book.imageUrl}',
+                  book.fullImageUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Icon(
                     Icons.menu_book_rounded,
@@ -102,14 +108,26 @@ class BookCard extends StatelessWidget {
               ),
             ),
 
-            // Delete button
-            if (showDelete)
-              IconButton(
-                onPressed: onDelete,
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  color: colorScheme.error,
-                ),
+            // Edit and Delete buttons
+            if (showDelete && isOwner)
+              Row(
+                children: [
+                  if (onEdit != null)
+                    IconButton(
+                      onPressed: onEdit,
+                      icon: Icon(
+                        Icons.edit_outlined,
+                        color: colorScheme.primary,
+                      ),
+                    ),
+                  IconButton(
+                    onPressed: onDelete,
+                    icon: Icon(
+                      Icons.delete_outline_rounded,
+                      color: colorScheme.error,
+                    ),
+                  ),
+                ],
               ),
 
             const SizedBox(width: 8),

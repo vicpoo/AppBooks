@@ -2,10 +2,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/book_provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../../core/services/theme_service.dart';
 import '../widgets/book_card.dart';
 import 'create_book_screen.dart';
-import '../../domain/entities/book.dart';
+import 'pdf_viewer_screen.dart';
 import '../../../profile/presentation/profile_page.dart';
+import 'edit_book_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -24,6 +27,17 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _loadInitialData();
+  }
+
+  Future<void> _loadInitialData() async {
+    final bookProvider = Provider.of<BookProvider>(context, listen: false);
+    await bookProvider.loadBooks();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -34,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: colorScheme.surface,
         elevation: 0,
         title: Text(
-          _selectedIndex == 0 ? 'Mis Libros' : 'Perfil',
+          _selectedIndex == 0 ? 'Descubrir' : 'Perfil',
           style: TextStyle(
             color: colorScheme.onSurface,
             fontWeight: FontWeight.w600,
@@ -57,10 +71,12 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           );
           if (result == true && mounted) {
-            // Recargar libros
             final bookProvider = Provider.of<BookProvider>(context, listen: false);
-            final userId = 1; // TODO: Obtener del auth provider
-            await bookProvider.loadMyBooks(userId);
+            final authProvider = Provider.of<AuthProvider>(context, listen: false);
+            await bookProvider.loadBooks();
+            if (authProvider.currentUser != null) {
+              await bookProvider.loadMyBooks(authProvider.currentUser!.id);
+            }
           }
         },
         child: const Icon(Icons.add_rounded),
@@ -70,6 +86,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildDrawer(ColorScheme colorScheme) {
+    final authProvider = Provider.of<AuthProvider>(context);
+    final themeService = Provider.of<ThemeService>(context);
+
     return Drawer(
       child: Container(
         color: colorScheme.surface,
@@ -103,11 +122,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Comics App',
+                    authProvider.currentUser?.fullName ?? 'Usuario',
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 20,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    authProvider.currentUser?.email ?? '',
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
                     ),
                   ),
                 ],
@@ -116,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 20),
             ListTile(
               leading: Icon(Icons.home_rounded, color: colorScheme.primary),
-              title: Text('Inicio', style: TextStyle(color: colorScheme.onSurface)),
+              title: Text('Descubrir', style: TextStyle(color: colorScheme.onSurface)),
               onTap: () {
                 setState(() => _selectedIndex = 0);
                 Navigator.pop(context);
@@ -124,19 +151,46 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             ListTile(
               leading: Icon(Icons.person_rounded, color: colorScheme.primary),
-              title: Text('Perfil', style: TextStyle(color: colorScheme.onSurface)),
+              title: Text('Mi Perfil', style: TextStyle(color: colorScheme.onSurface)),
               onTap: () {
                 setState(() => _selectedIndex = 1);
                 Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                themeService.currentMode == ThemeMode.light
+                    ? Icons.dark_mode_rounded
+                    : Icons.light_mode_rounded,
+                color: colorScheme.primary,
+              ),
+              title: Text(
+                themeService.currentMode == ThemeMode.light
+                    ? 'Modo Oscuro'
+                    : 'Modo Claro',
+                style: TextStyle(color: colorScheme.onSurface),
+              ),
+              trailing: Switch(
+                value: themeService.currentMode == ThemeMode.dark,
+                onChanged: (_) {
+                  themeService.toggleTheme();
+                },
+                activeColor: colorScheme.primary,
+              ),
+              onTap: () {
+                themeService.toggleTheme();
               },
             ),
             const Spacer(),
             Padding(
               padding: const EdgeInsets.all(16),
               child: ElevatedButton.icon(
-                onPressed: () {
-                  // TODO: Implement logout
-                  Navigator.pushReplacementNamed(context, '/login');
+                onPressed: () async {
+                  final authProvider = Provider.of<AuthProvider>(context, listen: false);
+                  await authProvider.logout();
+                  if (mounted) {
+                    Navigator.pushReplacementNamed(context, '/login');
+                  }
                 },
                 icon: const Icon(Icons.logout_rounded),
                 label: const Text('Cerrar sesión'),
@@ -157,93 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
 class _BooksListScreen extends StatelessWidget {
   const _BooksListScreen();
 
-  @override
-  Widget build(BuildContext context) {
-    final bookProvider = Provider.of<BookProvider>(context);
-    final colorScheme = Theme.of(context).colorScheme;
-
-    if (bookProvider.isLoading && bookProvider.myBooks.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    if (bookProvider.myBooks.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.menu_book_rounded,
-              size: 80,
-              color: colorScheme.onSurfaceVariant.withOpacity(0.5),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'No tienes libros',
-              style: TextStyle(
-                color: colorScheme.onSurfaceVariant,
-                fontSize: 16,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Toca el botón + para agregar uno',
-              style: TextStyle(
-                color: colorScheme.onSurfaceVariant.withOpacity(0.7),
-                fontSize: 14,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return RefreshIndicator(
-      onRefresh: () async {
-        final userId = 1; // TODO: Obtener del auth provider
-        await bookProvider.loadMyBooks(userId);
-      },
-      child: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: bookProvider.myBooks.length,
-        itemBuilder: (context, index) {
-          final book = bookProvider.myBooks[index];
-          return BookCard(
-            book: book,
-            showDelete: true,
-            onDelete: () => _showDeleteDialog(context, book.id, bookProvider),
-            onTap: () => _showBookDetail(context, book),
-          );
-        },
-      ),
-    );
-  }
-
-  void _showDeleteDialog(BuildContext context, int bookId, BookProvider provider) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Eliminar libro'),
-        content: const Text('¿Estás seguro de que quieres eliminar este libro?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(context);
-              final userId = 1; // TODO: Obtener del auth provider
-              await provider.deleteBook(bookId, userId);
-            },
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Eliminar'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showBookDetail(BuildContext context, Book book) {
+  void _showBookDetail(BuildContext context, dynamic book) {
     final colorScheme = Theme.of(context).colorScheme;
 
     showModalBottomSheet(
@@ -253,9 +221,9 @@ class _BooksListScreen extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) => DraggableScrollableSheet(
-        initialChildSize: 0.9,
+        initialChildSize: 0.7,
         minChildSize: 0.5,
-        maxChildSize: 0.95,
+        maxChildSize: 0.9,
         expand: false,
         builder: (context, scrollController) => Container(
           padding: const EdgeInsets.all(24),
@@ -279,9 +247,9 @@ class _BooksListScreen extends StatelessWidget {
                   height: 200,
                   width: double.infinity,
                   color: colorScheme.surfaceContainerHighest,
-                  child: book.imageUrl.isNotEmpty
+                  child: book.fullImageUrl.isNotEmpty
                       ? Image.network(
-                    'http://100.48.236.59:8000${book.imageUrl}',
+                    book.fullImageUrl,
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Icon(
                       Icons.menu_book_rounded,
@@ -309,19 +277,91 @@ class _BooksListScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 20),
-              ElevatedButton.icon(
-                onPressed: () {
-                  // TODO: Abrir archivo del libro
-                },
-                icon: const Icon(Icons.download_rounded),
-                label: const Text('Descargar / Leer'),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 48),
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        final url = book.fullBookUrl;
+                        if (url.isNotEmpty) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PdfViewerScreen(
+                                url: url,
+                                title: book.name,
+                              ),
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('No se pudo abrir el archivo')),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.picture_as_pdf_rounded),
+                      label: const Text('Ver PDF'),
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 48),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bookProvider = Provider.of<BookProvider>(context);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    if (bookProvider.isLoading && bookProvider.books.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (bookProvider.books.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.menu_book_rounded,
+              size: 80,
+              color: colorScheme.onSurfaceVariant.withOpacity(0.5),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No hay libros disponibles',
+              style: TextStyle(
+                color: colorScheme.onSurfaceVariant,
+                fontSize: 16,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: () async {
+        await bookProvider.loadBooks();
+      },
+      child: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: bookProvider.books.length,
+        itemBuilder: (context, index) {
+          final book = bookProvider.books[index];
+          return BookCard(
+            book: book,
+            showDelete: false,
+            onTap: () => _showBookDetail(context, book),
+          );
+        },
       ),
     );
   }

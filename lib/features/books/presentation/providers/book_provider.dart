@@ -5,12 +5,14 @@ import '../../domain/usecases/create_book_usecase.dart';
 import '../../domain/usecases/get_books_usecase.dart';
 import '../../domain/usecases/get_my_books_usecase.dart';
 import '../../domain/usecases/delete_book_usecase.dart';
+import '../../domain/usecases/update_book_usecase.dart';
 
 class BookProvider extends ChangeNotifier {
   final GetBooksUseCase _getBooksUseCase;
   final GetMyBooksUseCase _getMyBooksUseCase;
   final CreateBookUseCase _createBookUseCase;
   final DeleteBookUseCase _deleteBookUseCase;
+  final UpdateBookUseCase _updateBookUseCase;
 
   List<Book> _books = [];
   List<Book> _myBooks = [];
@@ -22,10 +24,12 @@ class BookProvider extends ChangeNotifier {
     required GetMyBooksUseCase getMyBooksUseCase,
     required CreateBookUseCase createBookUseCase,
     required DeleteBookUseCase deleteBookUseCase,
+    required UpdateBookUseCase updateBookUseCase,
   }) : _getBooksUseCase = getBooksUseCase,
         _getMyBooksUseCase = getMyBooksUseCase,
         _createBookUseCase = createBookUseCase,
-        _deleteBookUseCase = deleteBookUseCase;
+        _deleteBookUseCase = deleteBookUseCase,
+        _updateBookUseCase = updateBookUseCase;
 
   List<Book> get books => _books;
   List<Book> get myBooks => _myBooks;
@@ -33,31 +37,33 @@ class BookProvider extends ChangeNotifier {
   String? get error => _error;
 
   Future<void> loadBooks() async {
-    _setLoading(true);
-    _clearError();
+    if (_isLoading) return;
+
+    _isLoading = true;
+    _error = null;
 
     try {
       _books = await _getBooksUseCase.execute();
-      _setLoading(false);
-      notifyListeners();
     } catch (e) {
       _error = e.toString();
-      _setLoading(false);
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }
 
   Future<void> loadMyBooks(int userId) async {
-    _setLoading(true);
-    _clearError();
+    if (_isLoading) return;
+
+    _isLoading = true;
+    _error = null;
 
     try {
       _myBooks = await _getMyBooksUseCase.execute(userId);
-      _setLoading(false);
-      notifyListeners();
     } catch (e) {
       _error = e.toString();
-      _setLoading(false);
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }
@@ -69,54 +75,86 @@ class BookProvider extends ChangeNotifier {
     String? imagePath,
     required String bookPath,
   }) async {
-    _setLoading(true);
-    _clearError();
+    if (_isLoading) return null;
 
+    _isLoading = true;
+    _error = null;
+
+    Book? book;
     try {
-      final book = await _createBookUseCase.execute(
+      book = await _createBookUseCase.execute(
         name: name,
         description: description,
         userId: userId,
         imagePath: imagePath,
         bookPath: bookPath,
       );
-      _setLoading(false);
-      await loadMyBooks(userId);
-      notifyListeners();
-      return book;
+      // Recargar mis libros después de crear
+      _myBooks = await _getMyBooksUseCase.execute(userId);
     } catch (e) {
       _error = e.toString();
-      _setLoading(false);
+    } finally {
+      _isLoading = false;
       notifyListeners();
-      return null;
     }
+    return book;
   }
 
   Future<bool> deleteBook(int id, int userId) async {
-    _setLoading(true);
-    _clearError();
+    if (_isLoading) return false;
 
+    _isLoading = true;
+    _error = null;
+
+    bool success = false;
     try {
       await _deleteBookUseCase.execute(id);
-      _setLoading(false);
-      await loadMyBooks(userId);
-      notifyListeners();
-      return true;
+      // Recargar mis libros después de eliminar
+      _myBooks = await _getMyBooksUseCase.execute(userId);
+      success = true;
     } catch (e) {
       _error = e.toString();
-      _setLoading(false);
+    } finally {
+      _isLoading = false;
       notifyListeners();
-      return false;
     }
+    return success;
   }
 
-  void _setLoading(bool value) {
-    _isLoading = value;
-    notifyListeners();
-  }
+  Future<bool> updateBook({
+    required int id,
+    required String name,
+    required String description,
+    required int userId,
+    String? imagePath,
+    String? bookPath,
+    bool deleteImage = false,
+  }) async {
+    if (_isLoading) return false;
 
-  void _clearError() {
+    _isLoading = true;
     _error = null;
-    notifyListeners();
+
+    bool success = false;
+    try {
+      await _updateBookUseCase.execute(
+        id: id,
+        name: name,
+        description: description,
+        userId: userId,
+        imagePath: imagePath,
+        bookPath: bookPath,
+        deleteImage: deleteImage,
+      );
+      // Recargar mis libros después de actualizar
+      _myBooks = await _getMyBooksUseCase.execute(userId);
+      success = true;
+    } catch (e) {
+      _error = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+    return success;
   }
 }

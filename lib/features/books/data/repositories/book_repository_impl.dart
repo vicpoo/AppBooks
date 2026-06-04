@@ -1,4 +1,5 @@
-//book_repository_impl.dart
+// lib/features/books/data/repositories/book_repository_impl.dart
+
 import '../../domain/entities/book.dart';
 import '../../domain/repositories/book_repository.dart';
 import '../datasources/book_remote_datasource.dart';
@@ -41,5 +42,28 @@ class BookRepositoryImpl implements BookRepository {
   @override
   Future<void> deleteBook(int id) async {
     await _remoteDatasource.deleteBook(id);
+  }
+
+  // NUEVO MÉTODO
+  @override
+  Future<Book> updateBook({
+    required int id,
+    required String name,
+    required String description,
+    required int userId,
+    String? imagePath,
+    String? bookPath,
+    bool deleteImage = false,
+  }) async {
+    final book = await _remoteDatasource.updateBook(
+      id: id,
+      name: name,
+      description: description,
+      userId: userId,
+      imagePath: imagePath,
+      bookPath: bookPath,
+      deleteImage: deleteImage,
+    );
+    return book.toEntity();
   }
 }

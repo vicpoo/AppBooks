@@ -1,4 +1,3 @@
-//book_remote_datasource.dart
 import 'dart:convert';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/services/http_service.dart';
@@ -21,7 +20,7 @@ class BookRemoteDatasource {
   }
 
   Future<List<BookModel>> getMyBooks(int userId) async {
-    final response = await _httpService.get('${ApiConstants.books}/user/$userId');
+    final response = await _httpService.get('${ApiConstants.books}user/$userId');
 
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
@@ -64,10 +63,48 @@ class BookRemoteDatasource {
   }
 
   Future<void> deleteBook(int id) async {
-    final response = await _httpService.delete('${ApiConstants.books}/$id');
+    final response = await _httpService.delete('${ApiConstants.books}$id');
 
-    if (response.statusCode != 200) {
+    if (response.statusCode != 200 && response.statusCode != 204) {
       throw Exception('Error al eliminar libro');
+    }
+  }
+
+  // MÉTODO ACTUALIZAR CORREGIDO - Usando PUT en lugar de POST
+  Future<BookModel> updateBook({
+    required int id,
+    required String name,
+    required String description,
+    required int userId,
+    String? imagePath,
+    String? bookPath,
+    bool deleteImage = false,
+  }) async {
+    final fields = {
+      'name': name,
+      'description': description,
+      'id_user': userId.toString(),
+    };
+
+    final files = <MultipartFile>[];
+
+    if (imagePath != null && imagePath.isNotEmpty) {
+      files.add(MultipartFile(field: 'image', path: imagePath));
+    }
+
+    if (bookPath != null && bookPath.isNotEmpty) {
+      files.add(MultipartFile(field: 'book', path: bookPath));
+    }
+
+    // Usar PUT multipart en lugar de POST
+    final response = await _httpService.putMultipart('${ApiConstants.books}$id', fields, files);
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return BookModel.fromJson(data['book']);
+    } else {
+      final error = jsonDecode(response.body);
+      throw Exception(error['message'] ?? 'Error al actualizar libro');
     }
   }
 }

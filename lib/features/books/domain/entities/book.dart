@@ -1,4 +1,6 @@
 //book.dart
+import '../../../../core/constants/api_constants.dart';
+
 class Book {
   final int id;
   final String name;
@@ -23,4 +25,8 @@ class Book {
   String get formattedDate {
     return '${createdAt.day}/${createdAt.month}/${createdAt.year}';
   }
+
+  String get fullImageUrl => ApiConstants.getImageUrl(imageUrl);
+
+  String get fullBookUrl => ApiConstants.getBookUrl(bookUrl);
 }

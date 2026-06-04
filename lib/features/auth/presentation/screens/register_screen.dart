@@ -15,6 +15,14 @@ class RegisterScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
+      appBar: AppBar(
+        backgroundColor: colorScheme.surface,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_rounded, color: colorScheme.onSurface),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -73,7 +81,7 @@ class RegisterScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          authProvider.error!,
+                          _getSimpleErrorMessage(authProvider.error!),
                           style: TextStyle(color: colorScheme.onErrorContainer),
                           textAlign: TextAlign.center,
                         ),
@@ -117,6 +125,19 @@ class RegisterScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _getSimpleErrorMessage(String error) {
+    if (error.contains('internet') || error.contains('network') || error.contains('connection')) {
+      return 'Error de conexión';
+    }
+    if (error.contains('email') || error.contains('correo')) {
+      return 'Correo inválido';
+    }
+    if (error.contains('contraseña') || error.contains('password')) {
+      return 'Contraseña inválida';
+    }
+    return 'Error al registrar';
   }
 }
 
@@ -191,7 +212,7 @@ class _RegisterFormState extends State<_RegisterForm> {
             keyboardType: TextInputType.emailAddress,
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Ingresa tu correo';
+                return 'Requerido';
               }
               if (!value.contains('@')) {
                 return 'Correo inválido';
@@ -207,7 +228,7 @@ class _RegisterFormState extends State<_RegisterForm> {
             obscureText: true,
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Ingresa tu contraseña';
+                return 'Requerido';
               }
               if (value.length < 6) {
                 return 'Mínimo 6 caracteres';
@@ -223,7 +244,7 @@ class _RegisterFormState extends State<_RegisterForm> {
             obscureText: true,
             validator: (value) {
               if (value != _passwordController.text) {
-                return 'Las contraseñas no coinciden';
+                return 'No coinciden';
               }
               return null;
             },
@@ -273,4 +294,3 @@ class _RegisterFormState extends State<_RegisterForm> {
     );
   }
 }
-

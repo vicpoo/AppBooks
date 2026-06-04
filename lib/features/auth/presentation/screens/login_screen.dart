@@ -25,7 +25,6 @@ class LoginScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Logo / Icon
                     Container(
                       width: 80,
                       height: 80,
@@ -62,7 +61,6 @@ class LoginScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 40),
 
-                    // Form
                     _LoginForm(),
 
                     const SizedBox(height: 24),
@@ -75,7 +73,7 @@ class LoginScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          authProvider.error!,
+                          _getSimpleErrorMessage(authProvider.error!),
                           style: TextStyle(color: colorScheme.onErrorContainer),
                           textAlign: TextAlign.center,
                         ),
@@ -120,6 +118,18 @@ class LoginScreen extends StatelessWidget {
       ),
     );
   }
+
+  String _getSimpleErrorMessage(String error) {
+    if (error.contains('internet') || error.contains('network') || error.contains('connection')) {
+      return 'Error de conexión';
+    }
+    if (error.contains('Invalid email or password') ||
+        error.contains('credenciales') ||
+        error.contains('incorrecto')) {
+      return 'Usuario o contraseña incorrectos';
+    }
+    return 'Error al iniciar sesión';
+  }
 }
 
 class _LoginForm extends StatefulWidget {
@@ -142,7 +152,7 @@ class _LoginFormState extends State<_LoginForm> {
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
-    final colorScheme = Theme.of(context).colorScheme; // ← CORREGIDO: obtener colorScheme
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Form(
       key: _formKey,
@@ -155,10 +165,7 @@ class _LoginFormState extends State<_LoginForm> {
             keyboardType: TextInputType.emailAddress,
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Ingresa tu correo';
-              }
-              if (!value.contains('@')) {
-                return 'Correo inválido';
+                return 'Requerido';
               }
               return null;
             },
@@ -171,7 +178,7 @@ class _LoginFormState extends State<_LoginForm> {
             obscureText: true,
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Ingresa tu contraseña';
+                return 'Requerido';
               }
               return null;
             },

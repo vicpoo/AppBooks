@@ -12,42 +12,58 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<User> login(String email, String password) async {
-    final response = await _remoteDatasource.login(email, password);
+    try {
+      final response = await _remoteDatasource.login(email, password);
 
-    if (response.token != null && response.user != null) {
-      await _tokenService.saveToken(response.token!);
-      await _tokenService.saveUserInfo(
-        userId: response.user!.id,
-        email: response.user!.email,
-        name: response.user!.name,
-        lastname: response.user!.lastname,
-      );
+      if (response.token != null && response.user != null) {
+        await _tokenService.saveToken(response.token!);
+        await _tokenService.saveUserInfo(
+          userId: response.user!.id,
+          email: response.user!.email,
+          name: response.user!.name,
+          lastname: response.user!.lastname,
+        );
 
-      return User(
-        id: response.user!.id,
-        name: response.user!.name,
-        lastname: response.user!.lastname,
-        email: response.user!.email,
-      );
+        return User(
+          id: response.user!.id,
+          name: response.user!.name,
+          lastname: response.user!.lastname,
+          email: response.user!.email,
+        );
+      }
+      throw Exception('Credenciales inválidas');
+    } catch (e) {
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('Connection refused') ||
+          e.toString().contains('Network')) {
+        throw Exception('Error de conexión');
+      }
+      throw Exception('Credenciales inválidas');
     }
-
-    throw Exception('Respuesta inválida del servidor');
   }
 
   @override
   Future<User> register(String name, String lastname, String email, String password) async {
-    final response = await _remoteDatasource.register(name, lastname, email, password);
+    try {
+      final response = await _remoteDatasource.register(name, lastname, email, password);
 
-    if (response.user != null) {
-      return User(
-        id: response.user!.id,
-        name: response.user!.name,
-        lastname: response.user!.lastname,
-        email: response.user!.email,
-      );
+      if (response.user != null) {
+        return User(
+          id: response.user!.id,
+          name: response.user!.name,
+          lastname: response.user!.lastname,
+          email: response.user!.email,
+        );
+      }
+      throw Exception('Error al registrar');
+    } catch (e) {
+      if (e.toString().contains('SocketException') ||
+          e.toString().contains('Connection refused') ||
+          e.toString().contains('Network')) {
+        throw Exception('Error de conexión');
+      }
+      throw Exception('Error al registrar');
     }
-
-    throw Exception('Respuesta inválida del servidor');
   }
 
   @override

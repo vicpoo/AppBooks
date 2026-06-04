@@ -1,4 +1,5 @@
-//book_repository.dart
+// lib/features/books/domain/repositories/book_repository.dart
+
 import '../entities/book.dart';
 
 abstract class BookRepository {
@@ -12,4 +13,14 @@ abstract class BookRepository {
     required String bookPath,
   });
   Future<void> deleteBook(int id);
+  // NUEVO MÉTODO
+  Future<Book> updateBook({
+    required int id,
+    required String name,
+    required String description,
+    required int userId,
+    String? imagePath,
+    String? bookPath,
+    bool deleteImage = false,
+  });
 }

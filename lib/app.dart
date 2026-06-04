@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'shared/theme/util.dart';
 import 'shared/theme/theme.dart';
 import 'core/providers/app_providers.dart';
+import 'core/services/theme_service.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/register_screen.dart';
 import 'features/books/presentation/screens/home_screen.dart';
@@ -19,15 +20,18 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  ThemeMode _themeMode = ThemeMode.system;
+  late ThemeService _themeService;
 
-  void toggleTheme() {
-    setState(() {
-      _themeMode = _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
-    });
+  @override
+  void initState() {
+    super.initState();
+    _themeService = ThemeService();
   }
 
-  ThemeMode get themeMode => _themeMode;
+  void toggleTheme() {
+    _themeService.toggleTheme();
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,18 +39,25 @@ class _MyAppState extends State<MyApp> {
     final materialTheme = MaterialTheme(textTheme);
 
     return MultiProvider(
-      providers: AppProviders.providers,
-      child: MaterialApp(
-        title: 'Comics App',
-        debugShowCheckedModeBanner: false,
-        themeMode: _themeMode,
-        theme: materialTheme.light(),
-        darkTheme: materialTheme.dark(),
-        initialRoute: '/login',
-        routes: {
-          '/login': (_) => const LoginScreen(),
-          '/register': (_) => const RegisterScreen(),
-          '/home': (_) => const HomeScreen(),
+      providers: [
+        ...AppProviders.providers,
+        ChangeNotifierProvider.value(value: _themeService),
+      ],
+      child: Consumer<ThemeService>(
+        builder: (context, themeService, child) {
+          return MaterialApp(
+            title: 'Comics App',
+            debugShowCheckedModeBanner: false,
+            themeMode: themeService.currentMode,
+            theme: materialTheme.light(),
+            darkTheme: materialTheme.dark(),
+            initialRoute: '/login',
+            routes: {
+              '/login': (_) => const LoginScreen(),
+              '/register': (_) => const RegisterScreen(),
+              '/home': (_) => const HomeScreen(),
+            },
+          );
         },
       ),
     );
