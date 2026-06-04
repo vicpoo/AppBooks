@@ -1,3 +1,4 @@
+// lib/features/profile/presentation/profile_page.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../auth/presentation/providers/auth_provider.dart';
@@ -20,7 +21,6 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void initState() {
     super.initState();
-    // Usar WidgetsBinding para evitar llamadas durante el build
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadUserData();
     });
@@ -34,9 +34,7 @@ class _ProfilePageState extends State<ProfilePage> {
       await bookProvider.loadMyBooks(authProvider.currentUser!.id);
     }
     if (mounted) {
-      setState(() {
-        _isInitialLoading = false;
-      });
+      setState(() => _isInitialLoading = false);
     }
   }
 
@@ -45,37 +43,43 @@ class _ProfilePageState extends State<ProfilePage> {
 
     final shouldDelete = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (ctx) => AlertDialog(
         title: const Text('Eliminar libro'),
         content: Text('¿Estás seguro de que quieres eliminar "${book.name}"?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text('Cancelar', style: TextStyle(color: colorScheme.onSurfaceVariant)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text('Cancelar',
+                style: TextStyle(color: colorScheme.onSurfaceVariant)),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text('Eliminar', style: TextStyle(color: colorScheme.error)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child:
+            Text('Eliminar', style: TextStyle(color: colorScheme.error)),
           ),
         ],
       ),
     );
 
-    if (shouldDelete == true) {
-      final bookProvider = Provider.of<BookProvider>(context, listen: false);
-      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (shouldDelete != true) return; // el usuario canceló
 
-      final success = await bookProvider.deleteBook(book.id, authProvider.currentUser!.id);
+    if (!mounted) return;
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(success ? 'Libro eliminado' : 'Error al eliminar'),
-            backgroundColor: success ? Colors.green : Colors.red,
-          ),
-        );
-      }
-    }
+    final bookProvider = Provider.of<BookProvider>(context, listen: false);
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+    // Guardamos el messenger ANTES del await para evitar problemas con el context
+    final messenger = ScaffoldMessenger.of(context);
+
+    final success =
+    await bookProvider.deleteBook(book.id, authProvider.currentUser!.id);
+
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(success ? 'Libro eliminado' : 'Error al eliminar'),
+        backgroundColor: success ? Colors.green : Colors.red,
+      ),
+    );
   }
 
   void _openPdf(String url, String title) {
@@ -177,9 +181,7 @@ class _ProfilePageState extends State<ProfilePage> {
   void _navigateToEditBook(Book book) async {
     final result = await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => EditBookScreen(book: book),
-      ),
+      MaterialPageRoute(builder: (_) => EditBookScreen(book: book)),
     );
 
     if (result == true && mounted) {
@@ -239,11 +241,8 @@ class _ProfilePageState extends State<ProfilePage> {
                           border: Border.all(color: Colors.white, width: 3),
                           color: Colors.white.withOpacity(0.3),
                         ),
-                        child: const Icon(
-                          Icons.person_rounded,
-                          size: 40,
-                          color: Colors.white,
-                        ),
+                        child: const Icon(Icons.person_rounded,
+                            size: 40, color: Colors.white),
                       ),
                       const SizedBox(height: 10),
                       Flexible(
@@ -254,10 +253,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ? '${authProvider.currentUser!.name} ${authProvider.currentUser!.lastname}'
                                 : 'Cargando...',
                             style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -268,13 +266,9 @@ class _ProfilePageState extends State<ProfilePage> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Text(
-                            authProvider.currentUser != null
-                                ? authProvider.currentUser!.email
-                                : '',
+                            authProvider.currentUser?.email ?? '',
                             style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 13,
-                            ),
+                                color: Colors.white70, fontSize: 13),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -294,9 +288,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 color: colorScheme.surface,
                 border: Border(
                   bottom: BorderSide(
-                    color: colorScheme.outlineVariant,
-                    width: 0.5,
-                  ),
+                      color: colorScheme.outlineVariant, width: 0.5),
                 ),
               ),
               child: Row(
@@ -309,10 +301,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     textTheme: textTheme,
                   ),
                   Container(
-                    width: 1,
-                    height: 30,
-                    color: colorScheme.outlineVariant,
-                  ),
+                      width: 1, height: 30, color: colorScheme.outlineVariant),
                   _StatItem(
                     value: '0',
                     label: 'Seguidores',
@@ -320,10 +309,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     textTheme: textTheme,
                   ),
                   Container(
-                    width: 1,
-                    height: 30,
-                    color: colorScheme.outlineVariant,
-                  ),
+                      width: 1, height: 30, color: colorScheme.outlineVariant),
                   _StatItem(
                     value: '0',
                     label: 'Siguiendo',
@@ -345,7 +331,8 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
               delegate: SliverChildBuilderDelegate(
                     (context, index) {
-                  if (bookProvider.isLoading && bookProvider.myBooks.isEmpty) {
+                  if (bookProvider.isLoading &&
+                      bookProvider.myBooks.isEmpty) {
                     return Container(
                       decoration: BoxDecoration(
                         color: colorScheme.surfaceContainerHighest,
@@ -365,27 +352,20 @@ class _ProfilePageState extends State<ProfilePage> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.menu_book_rounded,
-                              size: 40,
-                              color: colorScheme.onSurfaceVariant,
-                            ),
+                            Icon(Icons.menu_book_rounded,
+                                size: 40,
+                                color: colorScheme.onSurfaceVariant),
                             const SizedBox(height: 8),
-                            Text(
-                              'Sin libros',
-                              style: TextStyle(
-                                color: colorScheme.onSurfaceVariant,
-                                fontSize: 12,
-                              ),
-                            ),
+                            Text('Sin libros',
+                                style: TextStyle(
+                                    color: colorScheme.onSurfaceVariant,
+                                    fontSize: 12)),
                             const SizedBox(height: 4),
-                            Text(
-                              '¡Sube tu primer libro!',
-                              style: TextStyle(
-                                color: colorScheme.onSurfaceVariant.withOpacity(0.7),
-                                fontSize: 10,
-                              ),
-                            ),
+                            Text('¡Sube tu primer libro!',
+                                style: TextStyle(
+                                    color: colorScheme.onSurfaceVariant
+                                        .withOpacity(0.7),
+                                    fontSize: 10)),
                           ],
                         ),
                       );
@@ -441,9 +421,8 @@ class _StatItem extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             label,
-            style: textTheme.bodySmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: textTheme.bodySmall
+                ?.copyWith(color: colorScheme.onSurfaceVariant),
           ),
         ],
       ),

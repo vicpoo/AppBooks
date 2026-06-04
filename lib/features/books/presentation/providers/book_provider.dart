@@ -1,4 +1,4 @@
-//book_provider.dart
+// lib/features/books/presentation/providers/book_provider.dart
 import 'package:flutter/material.dart';
 import '../../domain/entities/book.dart';
 import '../../domain/usecases/create_book_usecase.dart';
@@ -25,7 +25,7 @@ class BookProvider extends ChangeNotifier {
     required CreateBookUseCase createBookUseCase,
     required DeleteBookUseCase deleteBookUseCase,
     required UpdateBookUseCase updateBookUseCase,
-  }) : _getBooksUseCase = getBooksUseCase,
+  })  : _getBooksUseCase = getBooksUseCase,
         _getMyBooksUseCase = getMyBooksUseCase,
         _createBookUseCase = createBookUseCase,
         _deleteBookUseCase = deleteBookUseCase,
@@ -38,10 +38,9 @@ class BookProvider extends ChangeNotifier {
 
   Future<void> loadBooks() async {
     if (_isLoading) return;
-
     _isLoading = true;
     _error = null;
-
+    notifyListeners();
     try {
       _books = await _getBooksUseCase.execute();
     } catch (e) {
@@ -53,11 +52,9 @@ class BookProvider extends ChangeNotifier {
   }
 
   Future<void> loadMyBooks(int userId) async {
-    if (_isLoading) return;
-
     _isLoading = true;
     _error = null;
-
+    notifyListeners();
     try {
       _myBooks = await _getMyBooksUseCase.execute(userId);
     } catch (e) {
@@ -76,9 +73,9 @@ class BookProvider extends ChangeNotifier {
     required String bookPath,
   }) async {
     if (_isLoading) return null;
-
     _isLoading = true;
     _error = null;
+    notifyListeners();
 
     Book? book;
     try {
@@ -89,7 +86,6 @@ class BookProvider extends ChangeNotifier {
         imagePath: imagePath,
         bookPath: bookPath,
       );
-      // Recargar mis libros después de crear
       _myBooks = await _getMyBooksUseCase.execute(userId);
     } catch (e) {
       _error = e.toString();
@@ -101,19 +97,25 @@ class BookProvider extends ChangeNotifier {
   }
 
   Future<bool> deleteBook(int id, int userId) async {
-    if (_isLoading) return false;
-
     _isLoading = true;
     _error = null;
+    notifyListeners();
 
     bool success = false;
     try {
       await _deleteBookUseCase.execute(id);
-      // Recargar mis libros después de eliminar
+
+      // Actualización inmediata en AMBAS listas para que la UI responda al instante
+      _myBooks = _myBooks.where((b) => b.id != id).toList();
+      _books = _books.where((b) => b.id != id).toList();
+      notifyListeners(); // <-- UI se actualiza aquí inmediatamente
+
+      // Sincronizar con servidor en background
       _myBooks = await _getMyBooksUseCase.execute(userId);
       success = true;
     } catch (e) {
       _error = e.toString();
+      success = false;
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -131,9 +133,9 @@ class BookProvider extends ChangeNotifier {
     bool deleteImage = false,
   }) async {
     if (_isLoading) return false;
-
     _isLoading = true;
     _error = null;
+    notifyListeners();
 
     bool success = false;
     try {
@@ -146,7 +148,6 @@ class BookProvider extends ChangeNotifier {
         bookPath: bookPath,
         deleteImage: deleteImage,
       );
-      // Recargar mis libros después de actualizar
       _myBooks = await _getMyBooksUseCase.execute(userId);
       success = true;
     } catch (e) {
