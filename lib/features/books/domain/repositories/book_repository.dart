@@ -13,7 +13,6 @@ abstract class BookRepository {
     required String bookPath,
   });
   Future<void> deleteBook(int id);
-  // NUEVO MÉTODO
   Future<Book> updateBook({
     required int id,
     required String name,

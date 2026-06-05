@@ -67,7 +67,7 @@ class _CreateBookScreenState extends State<CreateBookScreen> {
     setState(() => _isLoading = true);
 
     final bookProvider = Provider.of<BookProvider>(context, listen: false);
-    final userId = 1; // TODO: Obtener del auth provider
+    final userId = 1;
 
     final book = await bookProvider.createBook(
       name: _nameController.text.trim(),
@@ -116,7 +116,6 @@ class _CreateBookScreenState extends State<CreateBookScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Image picker
               GestureDetector(
                 onTap: _pickImage,
                 child: Container(
@@ -168,7 +167,6 @@ class _CreateBookScreenState extends State<CreateBookScreen> {
 
               const SizedBox(height: 24),
 
-              // Book file picker
               GestureDetector(
                 onTap: _pickBook,
                 child: Container(
@@ -216,7 +214,6 @@ class _CreateBookScreenState extends State<CreateBookScreen> {
 
               const SizedBox(height: 24),
 
-              // Name field
               Text(
                 'Título del libro *',
                 style: TextStyle(
@@ -246,7 +243,6 @@ class _CreateBookScreenState extends State<CreateBookScreen> {
 
               const SizedBox(height: 20),
 
-              // Description field
               Text(
                 'Descripción',
                 style: TextStyle(
@@ -271,7 +267,6 @@ class _CreateBookScreenState extends State<CreateBookScreen> {
 
               const SizedBox(height: 32),
 
-              // Submit button
               ElevatedButton(
                 onPressed: _isLoading ? null : _submit,
                 style: ElevatedButton.styleFrom(

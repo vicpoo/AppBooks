@@ -68,7 +68,6 @@ class _ProfilePageState extends State<ProfilePage> {
     final bookProvider = Provider.of<BookProvider>(context, listen: false);
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
-    // Guardamos el messenger ANTES del await para evitar problemas con el context
     final messenger = ScaffoldMessenger.of(context);
 
     final success =

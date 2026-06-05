@@ -37,7 +37,6 @@ class BookCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Book Image
             ClipRRect(
               borderRadius: const BorderRadius.horizontal(left: Radius.circular(16)),
               child: Container(
@@ -62,7 +61,6 @@ class BookCard extends StatelessWidget {
               ),
             ),
 
-            // Book Info
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(12),
@@ -108,7 +106,6 @@ class BookCard extends StatelessWidget {
               ),
             ),
 
-            // Edit and Delete buttons
             if (showDelete && isOwner)
               Row(
                 children: [

@@ -105,12 +105,10 @@ class BookProvider extends ChangeNotifier {
     try {
       await _deleteBookUseCase.execute(id);
 
-      // Actualización inmediata en AMBAS listas para que la UI responda al instante
       _myBooks = _myBooks.where((b) => b.id != id).toList();
       _books = _books.where((b) => b.id != id).toList();
-      notifyListeners(); // <-- UI se actualiza aquí inmediatamente
+      notifyListeners();
 
-      // Sincronizar con servidor en background
       _myBooks = await _getMyBooksUseCase.execute(userId);
       success = true;
     } catch (e) {

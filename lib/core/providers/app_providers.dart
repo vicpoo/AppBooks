@@ -1,5 +1,4 @@
 // lib/core/providers/app_providers.dart
-
 import 'package:nested/nested.dart';
 import 'package:provider/provider.dart';
 import '../services/http_service.dart';
@@ -20,14 +19,12 @@ import '../../features/books/presentation/providers/book_provider.dart';
 
 class AppProviders {
   static final List<SingleChildWidget> providers = [
-    // Services
     Provider<TokenService>(create: (_) => TokenService()),
 
     Provider<HttpService>(
       create: (ctx) => HttpService(ctx.read<TokenService>()),
     ),
 
-    // Auth datasource y repository
     ProxyProvider<HttpService, AuthRemoteDatasource>(
       update: (_, httpService, __) => AuthRemoteDatasource(httpService),
     ),
@@ -51,7 +48,6 @@ class AppProviders {
       previous ?? AuthProvider(loginUC, registerUC),
     ),
 
-    // Books datasource y repository
     ProxyProvider<HttpService, BookRemoteDatasource>(
       update: (_, httpService, __) => BookRemoteDatasource(httpService),
     ),
@@ -70,12 +66,10 @@ class AppProviders {
     ProxyProvider<BookRepositoryImpl, DeleteBookUseCase>(
       update: (_, repo, __) => DeleteBookUseCase(repo),
     ),
-    // NUEVO: UpdateBookUseCase
     ProxyProvider<BookRepositoryImpl, UpdateBookUseCase>(
       update: (_, repo, __) => UpdateBookUseCase(repo),
     ),
 
-    // BookProvider con 5 dependencias
     ChangeNotifierProxyProvider5<GetBooksUseCase, GetMyBooksUseCase,
         CreateBookUseCase, DeleteBookUseCase, UpdateBookUseCase, BookProvider>(
       create: (ctx) => BookProvider(

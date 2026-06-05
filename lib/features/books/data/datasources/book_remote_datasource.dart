@@ -1,3 +1,4 @@
+//book_remote_datasource.dart
 import 'dart:convert';
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/services/http_service.dart';
@@ -70,7 +71,6 @@ class BookRemoteDatasource {
     }
   }
 
-  // MÉTODO ACTUALIZAR CORREGIDO - Usando PUT en lugar de POST
   Future<BookModel> updateBook({
     required int id,
     required String name,
@@ -96,7 +96,6 @@ class BookRemoteDatasource {
       files.add(MultipartFile(field: 'book', path: bookPath));
     }
 
-    // Usar PUT multipart en lugar de POST
     final response = await _httpService.putMultipart('${ApiConstants.books}$id', fields, files);
 
     if (response.statusCode == 200) {

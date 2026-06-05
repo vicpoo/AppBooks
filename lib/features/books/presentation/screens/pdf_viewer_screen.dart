@@ -49,7 +49,6 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
       final filePath = '${dir.path}/$fileName';
       final file = File(filePath);
 
-      // Borrar caché anterior para evitar archivos corruptos guardados
       if (await file.exists()) {
         await file.delete();
       }
@@ -58,7 +57,6 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
 
       final dio = Dio();
 
-      // Primero hacemos HEAD para verificar que el servidor responde bien
       try {
         final headResponse = await dio.head(widget.url);
         final contentType = headResponse.headers.value('content-type') ?? '';
@@ -71,11 +69,9 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
           );
         }
       } catch (headError) {
-        // Si HEAD falla (algunos servidores no lo soportan), continuamos de todas formas
         debugPrint('⚠️ HEAD falló, intentando descarga directa: $headError');
       }
 
-      // Descarga con opciones para manejar respuestas no-PDF
       final response = await dio.download(
         widget.url,
         filePath,
@@ -102,7 +98,6 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
         );
       }
 
-      // Verificar que el archivo existe y tiene contenido
       if (!await file.exists()) {
         throw Exception('El archivo no se pudo guardar en el dispositivo.');
       }
@@ -114,20 +109,18 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
         throw Exception('El archivo descargado está vacío.');
       }
 
-      // Verificar que empieza con la firma de PDF (%PDF-)
       final bytes = await file.openRead(0, 5).toList();
       final header = bytes.expand((b) => b).toList();
       debugPrint('🔍 Header bytes: $header');
 
       if (header.length < 4 ||
-          header[0] != 0x25 || // %
-          header[1] != 0x50 || // P
-          header[2] != 0x44 || // D
-          header[3] != 0x46) { // F
-        // No es un PDF — leer los primeros bytes como texto para debug
+          header[0] != 0x25 ||
+          header[1] != 0x50 ||
+          header[2] != 0x44 ||
+          header[3] != 0x46) {
         final preview = String.fromCharCodes(header);
         debugPrint('❌ No es un PDF. Preview: $preview');
-        await file.delete(); // Borrar el archivo inválido
+        await file.delete();
         throw Exception(
           'El servidor no devolvió un PDF válido.\n'
               'Respuesta del servidor: "$preview..."\n'

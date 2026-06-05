@@ -120,7 +120,6 @@ class _EditBookScreenState extends State<EditBookScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Imagen actual o nueva
               Text(
                 'Imagen del libro',
                 style: TextStyle(
@@ -204,7 +203,6 @@ class _EditBookScreenState extends State<EditBookScreen> {
                 ),
               ),
 
-              // Botón para eliminar imagen actual
               if (widget.book.imageUrl.isNotEmpty && !_deleteImage && _newImageFile == null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
@@ -224,7 +222,6 @@ class _EditBookScreenState extends State<EditBookScreen> {
 
               const SizedBox(height: 24),
 
-              // Nuevo archivo del libro
               Text(
                 'Archivo del libro',
                 style: TextStyle(
@@ -280,7 +277,6 @@ class _EditBookScreenState extends State<EditBookScreen> {
 
               const SizedBox(height: 24),
 
-              // Título
               Text(
                 'Título del libro *',
                 style: TextStyle(
@@ -310,7 +306,6 @@ class _EditBookScreenState extends State<EditBookScreen> {
 
               const SizedBox(height: 20),
 
-              // Descripción
               Text(
                 'Descripción',
                 style: TextStyle(
@@ -335,7 +330,6 @@ class _EditBookScreenState extends State<EditBookScreen> {
 
               const SizedBox(height: 32),
 
-              // Botón de actualizar
               Row(
                 children: [
                   Expanded(

@@ -9,14 +9,14 @@ class BookGridItem extends StatelessWidget {
   final Book book;
   final VoidCallback? onTap;
   final VoidCallback? onDelete;
-  final VoidCallback? onEdit;  // ← AGREGAR ESTE PARÁMETRO
+  final VoidCallback? onEdit;
 
   const BookGridItem({
     super.key,
     required this.book,
     this.onTap,
     this.onDelete,
-    this.onEdit,  // ← AGREGAR ESTE PARÁMETRO
+    this.onEdit,
   });
 
   @override
@@ -69,7 +69,6 @@ class BookGridItem extends StatelessWidget {
             )
                 : null,
           ),
-          // Botón de editar (solo para el dueño)
           if (isOwner && onEdit != null)
             Positioned(
               top: 4,
@@ -94,7 +93,6 @@ class BookGridItem extends StatelessWidget {
                 ),
               ),
             ),
-          // Botón de eliminar (solo para el dueño)
           if (isOwner && onDelete != null)
             Positioned(
               top: 4,

@@ -31,7 +31,6 @@ class HttpService {
     }
   }
 
-  // MÉTODO PUT CORREGIDO
   Future<http.Response> put(String path, {Map<String, String>? headers, dynamic body}) async {
     try {
       final url = Uri.parse('${ApiConstants.baseUrl}$path');
@@ -50,11 +49,10 @@ class HttpService {
     }
   }
 
-  // MÉTODO PUT MULTIPART CORREGIDO
   Future<http.Response> putMultipart(String path, Map<String, String> fields, List<MultipartFile> files) async {
     try {
       final url = Uri.parse('${ApiConstants.baseUrl}$path');
-      final request = http.MultipartRequest('PUT', url);  // Cambiar a PUT
+      final request = http.MultipartRequest('PUT', url);
 
       request.fields.addAll(fields);
 
